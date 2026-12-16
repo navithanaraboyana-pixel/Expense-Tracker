@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edit{% else %}Create{% endif %} | Expense Tracker{% endblock %}
+{% block breadcrumb %}{% if object %}Edit record{% else %}New record{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">KEEP THINGS UP TO DATE</p>
+        <h1>{% if object %}Edit{% else %}New{% endif %} record</h1>
+        <p class="heading-subtitle">Enter the details below. Your information stays private to your account.</p>
+    </div>
+</section>
+<section class="form-card">
+    <div class="form-intro"><p>Fields marked as required must be completed before saving.</p></div>
+    <form class="styled-form" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button class="button button-primary" type="submit">Save changes</button>
+            <a class="button button-secondary" href="{{ view.success_url }}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

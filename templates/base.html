@@ -1,0 +1,84 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f3ff">
+    <title>{% block title %}Expense Tracker{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="{% url 'dashboard' %}" aria-label="Expense Tracker home">
+                <span class="brand-mark" aria-hidden="true">✦</span>
+                <span class="brand-copy"><strong>Expense Tracker</strong><small>YOUR MONEY, IN BLOOM</small></span>
+            </a>
+            <div class="sidebar-label">WORKSPACE</div>
+            <nav class="side-nav" aria-label="Main navigation">
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}" href="{% url 'dashboard' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span>Overview</span>
+                </a>
+                <a class="nav-link {% if 'transaction' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'expenses:transaction_list' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="1.5"/><circle cx="16" cy="12" r="1.5"/><circle cx="10" cy="19" r="1.5"/></svg><span>Transactions</span>
+                </a>
+                <a class="nav-link {% if 'category' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'expenses:category_list' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM14 4h6v4h-6zM14 11h6v9h-6zM4 14h7v6H4z"/></svg><span>Categories</span>
+                </a>
+                <a class="nav-link {% if 'budget' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'budgets:budget_list' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M16 5V3H8v2M3 10h18"/><circle cx="16" cy="15" r="1"/></svg><span>Budgets</span>
+                </a>
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="sidebar-tip">
+                    <span class="tip-icon">✦</span>
+                    <strong>Small steps add up.</strong>
+                    <span>Keep your finances in focus, one day at a time.</span>
+                </div>
+                {% if user.is_authenticated %}
+                    <div class="profile-row">
+                        <span class="avatar">{{ user.username|first|upper }}</span>
+                        <span class="profile-name"><strong>{{ user.username }}</strong><small>Personal account</small></span>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button class="icon-button logout-button" type="submit" aria-label="Log out" title="Log out">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                {% else %}
+                    <a class="button button-primary login-sidebar" href="{% url 'login' %}">Sign in</a>
+                {% endif %}
+            </div>
+        </aside>
+        <div class="main-column">
+            <header class="topbar">
+                <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <div class="breadcrumb"><span>Workspace</span><i>/</i><strong>{% block breadcrumb %}Overview{% endblock %}</strong></div>
+                <div class="topbar-right">
+                    <span class="today-label">{% now "F Y" %}</span>
+                    <span class="topbar-avatar">{{ user.username|first|upper }}</span>
+                </div>
+            </header>
+            <main class="page-content">
+                {% if messages %}
+                    <div class="messages" aria-live="polite">
+                        {% for message in messages %}
+                            <p class="message message-{{ message.tags|default:'info' }}">{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% block content %}{% endblock %}
+                <footer class="page-footer"><span>A clearer view of your money, every day.</span><span>© {% now "Y" %} Expense Tracker</span></footer>
+            </main>
+        </div>
+    </div>
+    <div class="sidebar-backdrop" data-sidebar-close></div>
+    <script src="{% static 'js/app.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

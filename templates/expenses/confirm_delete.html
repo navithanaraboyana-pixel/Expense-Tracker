@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm delete | Expense Tracker{% endblock %}
+{% block breadcrumb %}Delete record{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">PLEASE CONFIRM</p><h1>Delete record</h1><p class="heading-subtitle">This action cannot be undone.</p></div>
+</section>
+<section class="confirm-card">
+    <span class="confirm-icon" aria-hidden="true">!</span>
+    <h2>Are you sure?</h2>
+    <p>You’re about to permanently delete <strong>“{{ object }}”</strong>. Any related information may also be affected.</p>
+    <form class="form-actions" method="post">
+        {% csrf_token %}
+        <button class="button button-danger" type="submit">Yes, delete it</button>
+        <a class="button button-secondary" href="{{ view.success_url }}">Keep it</a>
+    </form>
+</section>
+{% endblock %}

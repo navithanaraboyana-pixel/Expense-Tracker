@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Overview | Expense Tracker{% endblock %}
+{% block breadcrumb %}Overview{% endblock %}
+
+{% block content %}
+<section class="page-heading dashboard-heading">
+    <div>
+        <p class="eyebrow">YOUR FINANCIAL OVERVIEW</p>
+        <h1>Your money, <span>in balance.</span></h1>
+        <p class="heading-subtitle">A little clarity goes a long way. Here’s your snapshot for {{ month_start|date:"F Y" }}.</p>
+    </div>
+    <div class="heading-actions">
+        <a class="button button-secondary" href="{% url 'expenses:transaction_create' %}?type=income"><span class="button-icon">＋</span> Add income</a>
+        <a class="button button-primary" href="{% url 'expenses:transaction_create' %}?type=expense"><span class="button-icon">＋</span> Add expense</a>
+    </div>
+</section>
+
+<section class="summary-grid summary-grid-four" aria-label="Monthly financial summary">
+    <article class="summary-card summary-income">
+        <div class="summary-top"><span>Total income</span><span class="summary-icon">↙</span></div>
+        <p class="summary-value">{{ income_total|floatformat:2 }}</p>
+        <p class="summary-note"><span class="status-dot"></span> Received this month</p>
+        <span class="summary-decoration" aria-hidden="true">↗</span>
+    </article>
+    <article class="summary-card summary-expenses">
+        <div class="summary-top"><span>Total expenses</span><span class="summary-icon">↗</span></div>
+        <p class="summary-value">{{ expense_total|floatformat:2 }}</p>
+        <p class="summary-note">Spent since {{ month_start|date:"M j" }}</p>
+        <span class="summary-decoration" aria-hidden="true">⌁</span>
+    </article>
+    <article class="summary-card summary-balance">
+        <div class="summary-top"><span>Current balance</span><span class="summary-icon">◈</span></div>
+        <p class="summary-value">{{ current_balance|floatformat:2 }}</p>
+        <p class="summary-note">Net across all activity</p>
+        <span class="summary-decoration" aria-hidden="true">✦</span>
+    </article>
+    <article class="summary-card summary-savings">
+        <div class="summary-top"><span>Monthly savings</span><span class="summary-icon">✧</span></div>
+        <p class="summary-value">{{ monthly_savings|floatformat:2 }}</p>
+        <p class="summary-note">Income minus expenses</p>
+        <span class="summary-decoration" aria-hidden="true">⌁</span>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="content-card chart-card trend-card">
+        <div class="card-heading">
+            <div><p class="eyebrow">YOUR CASH FLOW</p><h2>Income &amp; expenses</h2></div>
+            <span class="card-period">Last 6 months</span>
+        </div>
+        <div class="chart-legend"><span><i class="legend-dot income-dot"></i> Income</span><span><i class="legend-dot expense-dot"></i> Expenses</span></div>
+        <div class="trend-chart" data-chart="trend" role="img" aria-label="Monthly income and expense comparison"></div>
+    </article>
+
+    <article class="content-card chart-card category-chart-card">
+        <div class="card-heading">
+            <div><p class="eyebrow">WHERE IT GOES</p><h2>Spending breakdown</h2></div>
+            <a class="subtle-link" href="{% url 'expenses:transaction_list' %}?type=expense">Details <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="donut-layout">
+            <div class="donut-chart" data-chart="categories" role="img" aria-label="Expense share by category"></div>
+            <div class="donut-legend">
+                {% for category in expense_categories %}
+                    {% if category.actual %}
+                    <div class="donut-legend-row"><i class="legend-dot" style="--category-color: {{ category.color }}"></i><span>{{ category.name }}</span><strong>{{ category.actual|floatformat:2 }}</strong></div>
+                    {% endif %}
+                {% empty %}
+                    <p class="muted-copy">Your category insights will appear after your first expense.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </article>
+</section>
+
+<section class="dashboard-grid lower-grid">
+    <article class="content-card">
+        <div class="card-heading">
+            <div><p class="eyebrow">PLAN &amp; TRACK</p><h2>Expense categories</h2></div>
+            <a class="subtle-link" href="{% url 'budgets:budget_list' %}">Manage budgets <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="category-progress-list">
+            {% for category in expense_categories %}
+            <div class="category-progress-row" data-category="{{ category.name|lower }}">
+                <div class="category-progress-heading">
+                    <span class="category-name"><i class="color-dot" style="--category-color: {{ category.color }}"></i>{{ category.name }}</span>
+                    <span class="category-spend">{{ category.actual|floatformat:2 }} <span>/ {% if category.has_budget %}{{ category.budgeted|floatformat:2 }}{% else %}No budget{% endif %}</span></span>
+                </div>
+                <div class="progress-track"><span style="--progress: {{ category.progress }}%; --category-color: {{ category.color }}"></span></div>
+                <div class="category-progress-foot">
+                    {% if category.has_budget %}<span>{% if category.remaining < 0 %}Over budget by {{ category.remaining|stringformat:"s"|cut:"-" }}{% else %}{{ category.remaining|floatformat:2 }} remaining{% endif %}</span>{% else %}<span>Set a monthly budget to track progress</span>{% endif %}
+                    <span>{{ category.progress }}%</span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state"><strong>Nothing to track just yet</strong><p>Add an expense or create a budget to see category insights.</p></div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="content-card income-card">
+        <div class="card-heading">
+            <div><p class="eyebrow">MONEY IN</p><h2>Income sources</h2></div>
+            <a class="icon-add" href="{% url 'expenses:transaction_create' %}?type=income" aria-label="Add income">＋</a>
+        </div>
+        <p class="section-caption">Actual income received this month</p>
+        <div class="income-source-list">
+            {% for source in income_sources %}
+            <div class="income-source-row">
+                <span class="source-avatar" style="--category-color: {{ source.category__color }}">{{ source.category__name|first|upper }}</span>
+                <span class="source-name">{{ source.category__name }}</span>
+                <strong>{{ source.actual|floatformat:2 }}</strong>
+            </div>
+            {% empty %}
+            <div class="empty-state compact-empty"><strong>No income recorded yet</strong><p>Log your income to build a clearer picture.</p></div>
+            {% endfor %}
+        </div>
+        <div class="planned-income-note"><span>✦</span><p><strong>Income planning</strong><br>Planned amounts are not stored in the current tracker; this list reflects recorded income only.</p></div>
+    </article>
+</section>
+
+<section class="dashboard-grid final-grid">
+    <article class="content-card">
+        <div class="card-heading">
+            <div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent transactions</h2></div>
+            <a class="subtle-link" href="{% url 'expenses:transaction_list' %}">View all <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="transaction-feed">
+            {% for transaction in recent_transactions %}
+            <article class="feed-row">
+                <span class="feed-icon {% if transaction.transaction_type == 'income' %}is-income{% endif %}">{% if transaction.transaction_type == 'income' %}↙{% else %}↗{% endif %}</span>
+                <div class="feed-copy"><strong>{{ transaction.title }}</strong><span>{{ transaction.category.name }} · {{ transaction.transaction_date|date:"M j, Y" }}</span></div>
+                <span class="feed-amount {% if transaction.transaction_type == 'income' %}is-income-amount{% endif %}">{% if transaction.transaction_type == 'income' %}+{% else %}−{% endif %}{{ transaction.amount|floatformat:2 }}</span>
+            </article>
+            {% empty %}
+            <div class="empty-state"><strong>Your activity starts here</strong><p>No transactions yet. <a class="subtle-link" href="{% url 'expenses:transaction_create' %}">Add your first one</a>.</p></div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="content-card notes-card">
+        <div class="card-heading">
+            <div><p class="eyebrow">A NOTE TO YOURSELF</p><h2>Monthly intentions</h2></div>
+            <span class="notes-sparkle">✧</span>
+        </div>
+        <p class="section-caption">Keep your goals close and your progress in view.</p>
+        <label class="sr-only" for="finance-notes">Private financial reminders and monthly goals</label>
+        <textarea id="finance-notes" class="notes-input" data-notes-key="{{ user.pk }}" rows="6" placeholder="A little reminder for future you…&#10;&#10;What are you saving for this month?"></textarea>
+        <p class="notes-status" aria-live="polite">Saved on this device</p>
+    </article>
+</section>
+{{ chart_data|json_script:"dashboard-chart-data" }}
+{% endblock %}

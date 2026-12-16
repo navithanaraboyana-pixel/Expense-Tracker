@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Log in | Expense Tracker{% endblock %}
+{% block breadcrumb %}Sign in{% endblock %}
+
+{% block content %}
+<div class="login-wrap">
+    <section class="login-card">
+        <div class="login-brand"><span class="brand-mark">P</span><span>Welcome back</span></div>
+        <p class="eyebrow">YOUR FINANCES, IN FOCUS</p>
+        <h1>Sign in to Pennywise</h1>
+        <p class="heading-subtitle">Pick up right where you left off.</p>
+        {% if form.errors %}<p class="login-error">Your username or password was incorrect. Please try again.</p>{% endif %}
+        <form class="styled-form" method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="button button-primary" type="submit">Sign in</button>
+            <input type="hidden" name="next" value="{{ next }}">
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Categories | Expense Tracker{% endblock %}
+{% block breadcrumb %}Categories{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">MAKE SENSE OF YOUR SPENDING</p><h1>Categories</h1><p class="heading-subtitle">Organize income and expenses your way.</p></div>
+    <a class="button button-primary" href="{% url 'expenses:category_create' %}"><span class="button-icon">＋</span> Add category</a>
+</section>
+<section class="content-card">
+    <div class="card-heading"><div><p class="eyebrow">YOUR ORGANIZATION</p><h2>All categories</h2></div></div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Category</th><th>Type</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for category in categories %}
+                <tr>
+                    <td><span class="category-name"><span class="color-dot" style="background-color: {{ category.color }}"></span>{{ category.name }}</span></td>
+                    <td><span class="badge {% if category.category_type == 'income' %}badge-income{% else %}badge-expense{% endif %}">{{ category.get_category_type_display }}</span></td>
+                    <td><div class="table-actions">
+                        <a class="action-link" href="{% url 'expenses:category_update' category.pk %}">Edit</a>
+                        <a class="action-link danger-link" href="{% url 'expenses:category_delete' category.pk %}">Delete</a>
+                    </div></td>
+                </tr>
+            {% empty %}
+                <tr><td class="table-empty" colspan="3">No categories yet. Add one before creating a transaction.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

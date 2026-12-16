@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions | Expense Tracker{% endblock %}
+{% block breadcrumb %}Transactions{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">YOUR FINANCIAL ACTIVITY</p><h1>Transactions</h1><p class="heading-subtitle">Every inflow and outflow, all in one place.</p></div>
+    <a class="button button-primary" href="{% url 'expenses:transaction_create' %}"><span class="button-icon">＋</span> Add transaction</a>
+</section>
+<section class="filter-card">
+    <form class="filters" method="get">
+        <div class="field"><label for="transaction-search">Search transactions</label><input id="transaction-search" type="search" name="q" placeholder="Search by title..." value="{{ request.GET.q }}"></div>
+        <div class="field"><label for="transaction-type">Transaction type</label>
+            <select id="transaction-type" name="type">
+                <option value="">All transactions</option>
+                <option value="expense" {% if request.GET.type == "expense" %}selected{% endif %}>Expenses</option>
+                <option value="income" {% if request.GET.type == "income" %}selected{% endif %}>Income</option>
+            </select>
+        </div>
+        <div class="field"><label for="transaction-category">Category</label>
+            <select id="transaction-category" name="category">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                    <option value="{{ category.pk }}" {% if request.GET.category == category.pk|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="button button-secondary" type="submit">Apply filters</button>
+    </form>
+</section>
+<section class="content-card">
+    <div class="card-heading"><div><p class="eyebrow">LEDGER</p><h2>All transactions</h2></div></div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Category</th><th>Amount</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for transaction in transactions %}
+                <tr>
+                    <td>{{ transaction.transaction_date|date:"M j, Y" }}</td>
+                    <td>{{ transaction.title }}</td>
+                    <td><span class="badge {% if transaction.transaction_type == 'income' %}badge-income{% else %}badge-expense{% endif %}">{{ transaction.get_transaction_type_display }}</span></td>
+                    <td>{{ transaction.category.name }}</td>
+                    <td class="amount-cell">{% if transaction.transaction_type == 'income' %}+{% else %}−{% endif %}{{ transaction.amount }}</td>
+                    <td><div class="table-actions">
+                        <a class="action-link" href="{% url 'expenses:transaction_update' transaction.pk %}">Edit</a>
+                        <a class="action-link danger-link" href="{% url 'expenses:transaction_delete' transaction.pk %}">Delete</a>
+                    </div></td>
+                </tr>
+            {% empty %}
+                <tr><td class="table-empty" colspan="6">No transactions found. Add one to get started.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q|urlencode }}&type={{ request.GET.type|urlencode }}&category={{ request.GET.category|urlencode }}">← Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q|urlencode }}&type={{ request.GET.type|urlencode }}&category={{ request.GET.category|urlencode }}">Next →</a>{% endif %}
+    </div>
+{% endif %}
+ </section>
+{% endblock %}
